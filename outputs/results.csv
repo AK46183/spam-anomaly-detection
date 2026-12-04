@@ -1,0 +1,8 @@
+Model,Type,Precision,Recall,F1,ROC_AUC,PR_AUC,TP,FP,FN,TN
+Isolation Forest,Anomaly,0.6738,0.3242,0.4378,0.7425,0.5922,95,46,198,660
+One-Class SVM,Anomaly,0.7935,0.8396,0.8159,0.9178,0.8958,246,64,47,642
+LOF,Anomaly,0.039,0.0102,0.0162,0.7179,0.4033,3,74,290,632
+Naive Bayes,Supervised baseline,0.8663,0.9727,0.9164,0.9871,0.9633,285,44,8,662
+Logistic Regression,Supervised baseline,0.9375,0.9727,0.9548,0.9955,0.9872,285,19,8,687
+Linear SVM,Supervised baseline,0.96,0.9829,0.9713,0.9974,0.9923,288,12,5,694
+Random Forest,Supervised baseline,0.9295,0.9898,0.9587,0.997,0.9917,290,22,3,684
