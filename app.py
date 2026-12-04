@@ -50,17 +50,22 @@ st.markdown(CSS, unsafe_allow_html=True)
 stop = set(stopwords.words("english"))
 lem = WordNetLemmatizer()
 
+
 def clean(t):
     t = re.sub(r"^subject:", "", t.lower().strip())
     t = re.sub(r"[^a-z\s]", " ", t)
     return " ".join(lem.lemmatize(w) for w in t.split() if w not in stop and len(w) > 2)
 
+
 @st.cache_resource
 def load():
     return joblib.load("models/pipeline.joblib")
 
+
 def kpi(cls, title, value, sub):
-    return f'<div class="kpi {cls}"><div class="t">{title}</div><div class="v">{value}</div><div class="s">{sub}</div></div>'
+    return (f'<div class="kpi {cls}"><div class="t">{title}</div>'
+            f'<div class="v">{value}</div><div class="s">{sub}</div></div>')
+
 
 P = load()
 res = pd.read_csv("outputs/results.csv")
@@ -77,13 +82,19 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 c1, c2, c3, c4 = st.columns(4)
-c1.markdown(kpi("k-green", "Best anomaly model", anom.Model, "trained on ham only"), unsafe_allow_html=True)
-c2.markdown(kpi("k-brown", "Anomaly F1", f"{anom.F1:.3f}", f"Precision {anom.Precision:.2f} · Recall {anom.Recall:.2f}"), unsafe_allow_html=True)
-c3.markdown(kpi("k-tan", "Anomaly ROC-AUC", f"{anom.ROC_AUC:.3f}", f"PR-AUC {anom.PR_AUC:.3f}"), unsafe_allow_html=True)
-c4.markdown(kpi("k-dark", "Best baseline", sup.Model, f"F1 {sup.F1:.3f}"), unsafe_allow_html=True)
+c1.markdown(kpi("k-green", "Best anomaly model", anom.Model, "trained on ham only"),
+            unsafe_allow_html=True)
+c2.markdown(kpi("k-brown", "Anomaly F1", f"{anom.F1:.3f}",
+                f"Precision {anom.Precision:.2f} · Recall {anom.Recall:.2f}"),
+            unsafe_allow_html=True)
+c3.markdown(kpi("k-tan", "Anomaly ROC-AUC", f"{anom.ROC_AUC:.3f}", f"PR-AUC {anom.PR_AUC:.3f}"),
+            unsafe_allow_html=True)
+c4.markdown(kpi("k-dark", "Best baseline", sup.Model, f"F1 {sup.F1:.3f}"),
+            unsafe_allow_html=True)
 st.write("")
 
-tab1, tab2, tab3, tab4 = st.tabs(["Live Checker", "Model Results", "Data Exploration", "Anomaly Examples"])
+tab1, tab2, tab3, tab4 = st.tabs(
+    ["Live Checker", "Model Results", "Data Exploration", "Anomaly Examples"])
 
 with tab1:
     st.markdown('<div class="section">Check an email</div>', unsafe_allow_html=True)
@@ -96,16 +107,22 @@ with tab1:
         is_anom = P["model"].predict(z)[0] == -1
         nb = P["nb"].predict(P["tfidf"].transform([cl]))[0]
         a, b = st.columns(2)
-        a.markdown(f'<div class="result {"r-spam" if is_anom else "r-ham"}"><div class="t">{P["best"]} (anomaly)</div>'
-                   f'<div class="v">{"Anomaly / Spam" if is_anom else "Normal / Ham"}</div>'
-                   f'<div class="t">Anomaly score: {score:.4f}</div></div>', unsafe_allow_html=True)
-        b.markdown(f'<div class="result {"r-spam" if nb == 1 else "r-ham"}"><div class="t">Naive Bayes (baseline)</div>'
-                   f'<div class="v">{"Spam" if nb == 1 else "Ham"}</div>'
-                   f'<div class="t">Supervised classifier</div></div>', unsafe_allow_html=True)
+        a.markdown(
+            f'<div class="result {"r-spam" if is_anom else "r-ham"}">'
+            f'<div class="t">{P["best"]} (anomaly)</div>'
+            f'<div class="v">{"Anomaly / Spam" if is_anom else "Normal / Ham"}</div>'
+            f'<div class="t">Anomaly score: {score:.4f}</div></div>',
+            unsafe_allow_html=True)
+        b.markdown(
+            f'<div class="result {"r-spam" if nb == 1 else "r-ham"}">'
+            f'<div class="t">Naive Bayes (baseline)</div>'
+            f'<div class="v">{"Spam" if nb == 1 else "Ham"}</div>'
+            f'<div class="t">Supervised classifier</div></div>',
+            unsafe_allow_html=True)
 
 with tab2:
     st.markdown('<div class="section">All models compared</div>', unsafe_allow_html=True)
-    st.dataframe(res, use_container_width=True, hide_index=True)
+    st.dataframe(res, width="stretch", hide_index=True)
     a, b = st.columns(2)
     a.image("outputs/roc_curves.png", caption="ROC curves")
     b.image("outputs/confusion_matrix.png", caption="Confusion matrix (best anomaly model)")
@@ -118,4 +135,5 @@ with tab3:
 
 with tab4:
     st.markdown('<div class="section">Unusual emails found</div>', unsafe_allow_html=True)
-    st.dataframe(pd.read_csv("outputs/anomalies_examples.csv"), use_container_width=True, hide_index=True)
+    st.dataframe(pd.read_csv("outputs/anomalies_examples.csv"),
+                 width="stretch", hide_index=True)
